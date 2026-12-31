@@ -1,4 +1,3 @@
-vim.g.base46_cache = vim.fn.stdpath "data" .. "/base46/"
 vim.g.mapleader = " "
 
 -- bootstrap lazy and all plugins
@@ -11,23 +10,15 @@ end
 
 vim.opt.rtp:prepend(lazypath)
 
-local lazy_config = require "configs.lazy"
+-- load the theme first so plugins see its highlights when they set up
+local ok, err = pcall(require("theme").load)
+if not ok then
+  vim.notify("Could not load the theme: " .. err, vim.log.levels.ERROR)
+end
 
--- load plugins
-require("lazy").setup({
-  {
-    "NvChad/NvChad",
-    lazy = false,
-    branch = "v2.5",
-    import = "nvchad.plugins",
-  },
+require("lazy").setup({ { import = "plugins" } }, require "configs.lazy")
 
-  { import = "plugins" },
-}, lazy_config)
-
--- load theme
-dofile(vim.g.base46_cache .. "defaults")
-dofile(vim.g.base46_cache .. "statusline")
+require("ui").setup()
 
 require "options"
 require "autocmds"

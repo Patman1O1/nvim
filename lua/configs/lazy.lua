@@ -1,6 +1,6 @@
 return {
   defaults = { lazy = true },
-  install = { colorscheme = { "nvchad" } },
+  install = { colorscheme = { "default" } }, -- keep the theme init.lua already applied
 
   ui = {
     icons = {

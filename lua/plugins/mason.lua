@@ -4,6 +4,8 @@ return {
     cmd = { "Mason", "MasonInstall", "MasonUpdate" },
     keys = { { "<leader>cm", "<cmd>Mason<cr>", desc = "Mason" } },
     opts = {
+      PATH = "skip", -- options.lua adds Mason's bin directory, so it is there before Mason loads
+      max_concurrent_installers = 10,
       ui = {
         icons = {
           package_installed = "✓",
