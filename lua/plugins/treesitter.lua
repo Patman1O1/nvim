@@ -1,10 +1,10 @@
 return {
   "nvim-treesitter/nvim-treesitter",
-  opts = function(_, opts)
-    opts.ensure_installed =
-      vim.list_extend(opts.ensure_installed or {}, require("configs.lspconfig").ts_parsers())
-    opts.highlight = { enable = true }
-    opts.indent = { enable = true }
-    return opts
+  event = { "BufReadPost", "BufNewFile" },
+  cmd = { "TSInstall", "TSUpdate", "TSUninstall", "TSLog" },
+  build = function()
+    require("nvim-treesitter").update()
+    require("configs.treesitter").install()
   end,
+  opts = {},
 }

@@ -67,8 +67,76 @@ function M.ts_parsers()
     return out
 end
 
+local function on_attach(args)
+    local function map(lhs, rhs, desc)
+        vim.keymap.set("n", lhs, rhs, { buffer = args.buf, desc = "LSP " .. desc })
+    end
+
+    map("gD", vim.lsp.buf.declaration, "Go to declaration")
+    map("gd", vim.lsp.buf.definition, "Go to definition")
+    map("<leader>D", vim.lsp.buf.type_definition, "Go to type definition")
+    map("<leader>wa", vim.lsp.buf.add_workspace_folder, "Add workspace folder")
+    map("<leader>wr", vim.lsp.buf.remove_workspace_folder, "Remove workspace folder")
+    map("<leader>wl", function()
+        print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
+    end, "List workspace folders")
+    map("<leader>ra", function()
+        require("ui.rename").rename()
+    end, "Rename")
+end
+
+local function setup_diagnostics()
+    local signs = require("ui.icons").diagnostic_signs
+    local severity = vim.diagnostic.severity
+    vim.diagnostic.config({
+        virtual_text = { prefix = signs.virtual_text },
+        signs = {
+            text = {
+                [severity.ERROR] = signs.error,
+                [severity.WARN] = signs.warn,
+                [severity.INFO] = signs.info,
+                [severity.HINT] = signs.hint,
+            },
+        },
+        underline = true,
+        float = { border = "single" },
+    })
+end
+
+--- What blink.cmp can handle on top of Neovim's defaults. Written out here because blink only
+--- loads on the first insert, after servers have started.
+local function capabilities()
+    local caps = vim.lsp.protocol.make_client_capabilities()
+    caps.textDocument.completion.completionItem = {
+        documentationFormat = { "markdown", "plaintext" },
+        snippetSupport = true,
+        preselectSupport = true,
+        insertReplaceSupport = true,
+        labelDetailsSupport = true,
+        deprecatedSupport = true,
+        commitCharactersSupport = true,
+        tagSupport = { valueSet = { 1 } },
+        resolveSupport = {
+            properties = { "documentation", "detail", "additionalTextEdits" },
+        },
+    }
+    return caps
+end
+
 function M.setup()
-    require("nvchad.configs.lspconfig").defaults()
+    setup_diagnostics()
+    vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("LspMappings", {}),
+        callback = on_attach,
+    })
+
+    vim.lsp.config("*", {
+        capabilities = capabilities(),
+        on_init = function(client)
+            -- Treesitter does the highlighting
+            client.server_capabilities.semanticTokensProvider = nil
+        end,
+    })
 
     local servers = M.servers()
     for _, server in ipairs(servers) do
