@@ -56,7 +56,9 @@ function M.new(layout)
 	local buf = api.nvim_create_buf(false, true)
 	layouts[buf] = layout
 	open_window(buf, layout)
-	vim.fn.jobstart(vim.o.shell, { term = true })
+	-- As a list, Neovim recognises the plain shell and closes the terminal when it exits
+	local shell = vim.o.shell
+	vim.fn.jobstart(vim.fn.executable(shell) == 1 and { shell } or shell, { term = true })
 	vim.cmd.startinsert()
 	return buf
 end
